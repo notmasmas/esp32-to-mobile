@@ -44,6 +44,12 @@ export default function App() {
   async function atualizarHistorico() {
     try {
       const resposta = await fetch(API + "/sensor/history/" + sensorId);
+
+      if (!resposta.ok) {
+        setHistorico([]);
+        return;
+      }
+
       const dados = await resposta.json();
       // 10 mais recentes
       setHistorico(dados.reverse().slice(0, 10));
@@ -54,7 +60,7 @@ export default function App() {
 
   return (
     <ScrollView style={{ padding: 20, marginTop: 40 }}>
-      <Text>Sensor</Text>
+      <Text style={{ fontWeight: "bold", fontSize: 14 }}>Sensor</Text>
       <TextInput
         placeholder="ID do sensor"
         keyboardType="numeric"
@@ -68,25 +74,30 @@ export default function App() {
       />
       <Button title="Cadastrar" onPress={cadastrar} />
 
-      <Text style={{ marginTop: 30 }}>Limite de luminosidade</Text>
-      <View
+      <Text style={{ marginTop: 30, fontWeight: "bold", fontSize: 14 }}>Limite de luminosidade</Text>
+      <View 
       style={{
         flexDirection: "row",
         alignItems: "center",
-        justifyContent: "center",
+        justifyContent: "space-between",
         marginVertical: 10,
         }}
       >
-        <Button title=" - " onPress={() => setLimite(Math.max(0, limite - 1))} />
-        <Text style={{ width: 300, textAlign: "center", fontSize: 24 }}>
-          {limite}
-        </Text>
-        <Button title=" + " onPress={() => setLimite(Math.min(10, limite + 1))} />
+       <View style={{ width: 60 }}>
+          <Button title=" - " onPress={() => setLimite(Math.max(0, limite - 1))} />
+        </View>
+          <Text style={{ fontSize: 24 }}>
+            {limite}
+          </Text>
+       <View style={{ width: 60 }}>
+          <Button title=" + " onPress={() => setLimite(Math.min(10, limite + 1))} />
+        </View>
       </View>
       <Button title="Salvar limite" onPress={salvarLimite} />
 
-      <Text style={{ marginTop: 30, marginBottom: 10 }}>Histórico</Text>
-      <Button title="Atualizar" onPress={atualizarHistorico} />
+      <Text style={{ marginTop: 30, marginBottom: 10, fontWeight: "bold", fontSize: 14 }}>Histórico</Text>
+      <Button style={{ marginBottom: 10 }}title="Atualizar" onPress={atualizarHistorico} />
+      {historico.length === 0 && <Text style={{ marginTop: 20 }}>Nenhuma leitura ainda.</Text>}
       {historico.map((item) => (
         <Text key={item.id}>
           [{item.reported_at}] {item.reported_value}%
